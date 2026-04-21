@@ -1,0 +1,38 @@
+{
+  "nodes": [
+    { "id": "UNIST",    "name": "UNIST 인공지능대학원",           "short": "UNIST",   "type": "univ",     "tracks": ["O1","O2","O3","O4"], "role": "주관·PI 주경돈",                "mm": 60, "hub": true },
+    { "id": "KAIST",    "name": "KAIST Visual AI / CVLab",        "short": "KAIST",   "type": "univ",     "tracks": ["O1","O3"],            "role": "성민혁 · 김승룡",              "mm": 28 },
+    { "id": "POSTECH",  "name": "POSTECH POSGRAPH",               "short": "POSTECH", "type": "univ",     "tracks": ["O2"],                 "role": "백승환 컴퓨테이셔널 이미징",    "mm": 14 },
+    { "id": "Yonsei",   "name": "연세대",                         "short": "연세대",  "type": "univ",     "tracks": ["O1","O2"],            "role": "Eunbyung Park 3D-4DGS",       "mm": 12 },
+    { "id": "Kuai",     "name": "kuai-lab",                       "short": "kuai",    "type": "univ",     "tracks": ["O3"],                 "role": "CompMarkGS 워터마킹",          "mm": 10 },
+    { "id": "SNUDent",  "name": "서울대 치과대학 + 빅5 병원",      "short": "빅5",    "type": "clinic",   "tracks": ["O1"],                 "role": "IRB · 임상 데이터",           "mm": 18 },
+    { "id": "Medit",    "name": "메디트",                         "short": "메디트",  "type": "industry", "tracks": ["O1"],                 "role": "글로벌 IOS 톱3 · 데이터",      "mm": 16 },
+    { "id": "Vatech",   "name": "바텍",                           "short": "바텍",    "type": "industry", "tracks": ["O1"],                 "role": "치과 영상 선도",               "mm": 10 },
+    { "id": "HMC",      "name": "현대모비스 · HD현대",            "short": "현대",    "type": "industry", "tracks": ["O2"],                 "role": "부품 PLM · 조선",              "mm": 18 },
+    { "id": "Robo",     "name": "현대로보틱스 · 레인보우",        "short": "로보",    "type": "industry", "tracks": ["O2"],                 "role": "휴머노이드 Sim2Real",          "mm": 12 },
+    { "id": "NCsoft",   "name": "NCsoft · 크래프톤",              "short": "NC",      "type": "industry", "tracks": ["O3"],                 "role": "CaPa · K-IP 양산",             "mm": 14 },
+    { "id": "Kakao",    "name": "카카오엔터 · 웹툰엔터",          "short": "카카오",  "type": "industry", "tracks": ["O3"],                 "role": "K-IP 라이선싱",                "mm": 8 },
+    { "id": "TTA",      "name": "ETRI · KIST · TTA",              "short": "TTA",     "type": "standard", "tracks": ["O4"],                 "role": "AOUSD · Khronos · MPEG-I",    "mm": 6 }
+  ],
+  "links": [
+    { "source": "UNIST", "target": "KAIST" },
+    { "source": "UNIST", "target": "POSTECH" },
+    { "source": "UNIST", "target": "Yonsei" },
+    { "source": "UNIST", "target": "Kuai" },
+    { "source": "UNIST", "target": "SNUDent" },
+    { "source": "UNIST", "target": "Medit" },
+    { "source": "UNIST", "target": "Vatech" },
+    { "source": "UNIST", "target": "HMC" },
+    { "source": "UNIST", "target": "Robo" },
+    { "source": "UNIST", "target": "NCsoft" },
+    { "source": "UNIST", "target": "Kakao" },
+    { "source": "UNIST", "target": "TTA" },
+    { "source": "KAIST", "target": "NCsoft" },
+    { "source": "Medit", "target": "Vatech" },
+    { "source": "Medit", "target": "SNUDent" },
+    { "source": "HMC",   "target": "Robo" },
+    { "source": "NCsoft","target": "Kakao" },
+    { "source": "TTA",   "target": "Kuai" },
+    { "source": "Yonsei","target": "SNUDent" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "K-VRC — Korean Vertical 3D for Real-world Clinical & industrial Applications",
+  "short_name": "K-VRC",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0D12",
+  "theme_color": "#0B0D12",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

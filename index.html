@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D12" />
+  <title>K-VRC · 한국형 Vertical 3D 생성 연구 | UNIST 주경돈 · 2026–2029</title>
+  <meta name="description" content="글로벌 빅테크가 가질 수 없는 한국 의료·산업·K-IP 데이터로, 물리 기반 Vertical 3D 생성의 leadership을 3년 안에. UNIST 주관 13개 기관 국책 R&D 과제 K-VRC 공식 사이트." />
+  <meta name="keywords" content="K-VRC, 3D 생성, Vertical 3D, TRELLIS, Gaussian Splatting, Sim2Real, 의료 AI, UNIST, 주경돈, IITP, 프로그래머블 미디어, 메디트, NCsoft" />
+  <meta name="author" content="UNIST 인공지능대학원 K-VRC 컨소시엄" />
+  <link rel="canonical" href="https://k-vrc.unist.ac.kr/" />
+
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="K-VRC · Korean Vertical 3D" />
+  <meta property="og:title" content="K-VRC — Korean Vertical 3D for Real-world Clinical & industrial Applications" />
+  <meta property="og:description" content="3년 · 45억 원 · 13개 컨소시엄 · TRL 4→7. 의료·로봇·게임의 한국 자산을 학술 갭과 결합한다." />
+  <meta property="og:url" content="https://k-vrc.unist.ac.kr/" />
+  <meta property="og:image" content="https://k-vrc.unist.ac.kr/assets/og/kvrc-main-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="K-VRC — 치아·로봇·게임 캐릭터 silhouette과 3DGS particle fog를 배경으로 한 K-VRC 모노그램." />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="K-VRC — Korean Vertical 3D for Real-world Clinical & industrial Applications" />
+  <meta name="twitter:description" content="3년 · 45억 원 · 13개 컨소시엄 · TRL 4→7. 한국이 만들 수 있는 유일한 vertical 3D." />
+  <meta name="twitter:image" content="https://k-vrc.unist.ac.kr/assets/og/kvrc-main-1200x630.png" />
+  <meta name="twitter:image:alt" content="K-VRC 메인 OG 이미지" />
+
+  <link rel="alternate" hreflang="ko"       href="https://k-vrc.unist.ac.kr/" />
+  <link rel="alternate" hreflang="en"       href="https://k-vrc.unist.ac.kr/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://k-vrc.unist.ac.kr/" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://rsms.me" crossorigin />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="preconnect" href="https://rsms.me/" />
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jetbrains-mono@1.0.6/css/jetbrains-mono.min.css" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg:       '#0B0D12',
+            surface:  '#141821',
+            surface2: '#1C2130',
+            ink:      '#F5F7FA',
+            muted:    '#8A94A6',
+            cyan2:    '#6EE7FF',
+            coral:    '#FF6B6B',
+            amber:    '#FFD166',
+            o1:       '#E64966',
+            o1b:      '#F5EEE6',
+            o2:       '#4ADEDE',
+            o2s:      '#2B2D36',
+            o3:       '#B16CEA',
+            o3n:      '#FF5CAA',
+            warn:     '#FFB347',
+            ok:       '#7BEF9C'
+          },
+          fontFamily: {
+            display: ['"Pretendard Variable"', 'Inter', 'system-ui'],
+            body:    ['"Pretendard Variable"', 'Inter', 'system-ui'],
+            mono:    ['"JetBrains Mono"', '"IBM Plex Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <!-- Lenis 1.3.4 — globalThis.Lenis 노출됨. 1.0.39 이하 UMD 빌드는 글로벌 노출 누락 버그 · jsdelivr /npm/lenis@1.0.39 는 ORB 차단 이력. -->
+  <script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+  <script>
+    if (typeof Lenis === 'undefined') {
+      var _ls = document.createElement('script');
+      _ls.src = 'https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js';
+      document.head.appendChild(_ls);
+    }
+  </script>
+  <!-- d3 v7 전체 번들 — d3-force@3이 peer-dep으로 d3-timer · d3-dispatch · d3-quadtree를 필요로 함. 분할 로드 시 "r.timer is not a function" 에러 발생. 전체 번들 약 270KB (gzip ~90KB). -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+  <!-- Three.js r160 UMD — classic <script> 로드, window.THREE 노출. file:// 단독 실행 지원 (ES module은 file:// origin에서 CORS 차단됨). -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <!-- Inlined assets — allow `file://` single-file execution (no local fetch needed). -->
+  <script id="shader-vert" type="x-shader/x-vertex">
+// K-VRC hero background — pass-through vertex shader
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position, 1.0);
+}
+  </script>
+
+  <script id="shader-frag" type="x-shader/x-fragment">
+// K-VRC hero background — 3-color simplex noise mix + beat pulse + section hue shift.
+// Ashima-style simplex noise (public domain).
+precision highp float;
+
+uniform float u_time;
+uniform vec2  u_resolution;
+uniform vec2  u_mouse;
+uniform vec3  u_color_a;
+uniform vec3  u_color_b;
+uniform vec3  u_color_c;
+uniform float u_accent_strength;
+uniform float u_beat_pulse;
+uniform float u_noise_scale;
+uniform float u_grain;
+varying vec2 vUv;
+
+vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+float snoise(vec3 v) {
+  const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+
+  vec3 i  = floor(v + dot(v, C.yyy));
+  vec3 x0 = v - i + dot(i, C.xxx);
+
+  vec3 g  = step(x0.yzx, x0.xyz);
+  vec3 l  = 1.0 - g;
+  vec3 i1 = min(g.xyz, l.zxy);
+  vec3 i2 = max(g.xyz, l.zxy);
+
+  vec3 x1 = x0 - i1 + C.xxx;
+  vec3 x2 = x0 - i2 + C.yyy;
+  vec3 x3 = x0 - D.yyy;
+
+  i = mod289(i);
+  vec4 p = permute(permute(permute(
+              i.z + vec4(0.0, i1.z, i2.z, 1.0))
+            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+
+  float n_ = 0.142857142857;
+  vec3 ns = n_ * D.wyz - D.xzx;
+
+  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+  vec4 x_ = floor(j * ns.z);
+  vec4 y_ = floor(j - 7.0 * x_);
+
+  vec4 x = x_ *ns.x + ns.yyyy;
+  vec4 y = y_ *ns.x + ns.yyyy;
+  vec4 h = 1.0 - abs(x) - abs(y);
+
+  vec4 b0 = vec4(x.xy, y.xy);
+  vec4 b1 = vec4(x.zw, y.zw);
+
+  vec4 s0 = floor(b0)*2.0 + 1.0;
+  vec4 s1 = floor(b1)*2.0 + 1.0;
+  vec4 sh = -step(h, vec4(0.0));
+
+  vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+  vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+
+  vec3 p0 = vec3(a0.xy, h.x);
+  vec3 p1 = vec3(a0.zw, h.y);
+  vec3 p2 = vec3(a1.xy, h.z);
+  vec3 p3 = vec3(a1.zw, h.w);
+
+  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+
+  vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+  m = m * m;
+  return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+}
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+void main() {
+  vec2 p = vUv;
+  p.x *= u_resolution.x / u_resolution.y;
+
+  float t  = u_time * 0.06;
+  float ns = max(u_noise_scale, 0.4);
+  float n1 = snoise(vec3(p * ns,        t));
+  float n2 = snoise(vec3(p * ns * 2.2 + 11.0, t * 1.4));
+
+  vec2  d = u_mouse - vUv;
+  float m = exp(-dot(d, d) * 13.0);
+
+  vec3 col = mix(u_color_a, u_color_b, smoothstep(-0.45, 0.45, n1));
+  col = mix(col, u_color_c, smoothstep(-0.2, 0.5, n2) * u_accent_strength * 0.5);
+
+  // mouse bloom toward the B accent
+  col += m * 0.10 * u_color_b;
+
+  // beat pulse — viewport center halo brighter briefly
+  vec2 cc = vUv - vec2(0.5);
+  float halo = exp(-dot(cc, cc) * 9.0);
+  col += halo * u_beat_pulse * 0.35 * u_color_b;
+
+  // grain
+  float g = hash(gl_FragCoord.xy + u_time) - 0.5;
+  col += g * u_grain;
+
+  col = pow(col, vec3(0.95));
+  gl_FragColor = vec4(col, 1.0);
+}
+  </script>
+
+  <script id="consortium-data" type="application/json">
+{
+  "nodes": [
+    { "id": "UNIST",    "name": "UNIST 인공지능대학원",           "short": "UNIST",   "type": "univ",     "tracks": ["O1","O2","O3","O4"], "role": "주관·PI 주경돈",                "mm": 60, "hub": true },
+    { "id": "KAIST",    "name": "KAIST Visual AI / CVLab",        "short": "KAIST",   "type": "univ",     "tracks": ["O1","O3"],            "role": "성민혁 · 김승룡",              "mm": 28 },
+    { "id": "POSTECH",  "name": "POSTECH POSGRAPH",               "short": "POSTECH", "type": "univ",     "tracks": ["O2"],                 "role": "백승환 컴퓨테이셔널 이미징",    "mm": 14 },
+    { "id": "Yonsei",   "name": "연세대",                         "short": "연세대",  "type": "univ",     "tracks": ["O1","O2"],            "role": "Eunbyung Park 3D-4DGS",       "mm": 12 },
+    { "id": "Kuai",     "name": "kuai-lab",                       "short": "kuai",    "type": "univ",     "tracks": ["O3"],                 "role": "CompMarkGS 워터마킹",          "mm": 10 },
+    { "id": "SNUDent",  "name": "서울대 치과대학 + 빅5 병원",      "short": "빅5",    "type": "clinic",   "tracks": ["O1"],                 "role": "IRB · 임상 데이터",           "mm": 18 },
+    { "id": "Medit",    "name": "메디트",                         "short": "메디트",  "type": "industry", "tracks": ["O1"],                 "role": "글로벌 IOS 톱3 · 데이터",      "mm": 16 },
+    { "id": "Vatech",   "name": "바텍",                           "short": "바텍",    "type": "industry", "tracks": ["O1"],                 "role": "치과 영상 선도",               "mm": 10 },
+    { "id": "HMC",      "name": "현대모비스 · HD현대",            "short": "현대",    "type": "industry", "tracks": ["O2"],                 "role": "부품 PLM · 조선",              "mm": 18 },
+    { "id": "Robo",     "name": "현대로보틱스 · 레인보우",        "short": "로보",    "type": "industry", "tracks": ["O2"],                 "role": "휴머노이드 Sim2Real",          "mm": 12 },
+    { "id": "NCsoft",   "name": "NCsoft · 크래프톤",              "short": "NC",      "type": "industry", "tracks": ["O3"],                 "role": "CaPa · K-IP 양산",             "mm": 14 },
+    { "id": "Kakao",    "name": "카카오엔터 · 웹툰엔터",          "short": "카카오",  "type": "industry", "tracks": ["O3"],                 "role": "K-IP 라이선싱",                "mm": 8 },
+    { "id": "TTA",      "name": "ETRI · KIST · TTA",              "short": "TTA",     "type": "standard", "tracks": ["O4"],                 "role": "AOUSD · Khronos · MPEG-I",    "mm": 6 }
+  ],
+  "links": [
+    { "source": "UNIST", "target": "KAIST" },
+    { "source": "UNIST", "target": "POSTECH" },
+    { "source": "UNIST", "target": "Yonsei" },
+    { "source": "UNIST", "target": "Kuai" },
+    { "source": "UNIST", "target": "SNUDent" },
+    { "source": "UNIST", "target": "Medit" },
+    { "source": "UNIST", "target": "Vatech" },
+    { "source": "UNIST", "target": "HMC" },
+    { "source": "UNIST", "target": "Robo" },
+    { "source": "UNIST", "target": "NCsoft" },
+    { "source": "UNIST", "target": "Kakao" },
+    { "source": "UNIST", "target": "TTA" },
+    { "source": "KAIST", "target": "NCsoft" },
+    { "source": "Medit", "target": "Vatech" },
+    { "source": "Medit", "target": "SNUDent" },
+    { "source": "HMC",   "target": "Robo" },
+    { "source": "NCsoft","target": "Kakao" },
+    { "source": "TTA",   "target": "Kuai" },
+    { "source": "Yonsei","target": "SNUDent" }
+  ]
+}
+  </script>
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ResearchProject",
+    "name": "K-VRC: Korean Vertical 3D for Real-world Clinical & industrial Applications",
+    "alternateName": "K-VRC",
+    "description": "물리 기반 Vertical 3D 생성 — 한국 의료·산업·K-IP 데이터로 3년 안에 vertical 3D leadership 확보.",
+    "url": "https://k-vrc.unist.ac.kr/",
+    "inLanguage": ["ko", "en"],
+    "funder": {
+      "@type": "GovernmentOrganization",
+      "name": "정보통신기획평가원",
+      "alternateName": "IITP"
+    },
+    "leadInstitution": {
+      "@type": "CollegeOrUniversity",
+      "name": "UNIST 인공지능대학원",
+      "alternateName": "UNIST Graduate School of Artificial Intelligence"
+    },
+    "leadPerformer": {
+      "@type": "Person",
+      "name": "주경돈",
+      "alternateName": "Kyungdon Joo",
+      "affiliation": "UNIST 3D Vision & Robotics Lab",
+      "jobTitle": "Principal Investigator"
+    },
+    "startDate": "2026-09-01",
+    "endDate": "2029-08-31",
+    "member": [
+      {"@type": "CollegeOrUniversity", "name": "UNIST"},
+      {"@type": "CollegeOrUniversity", "name": "KAIST"},
+      {"@type": "CollegeOrUniversity", "name": "POSTECH"},
+      {"@type": "CollegeOrUniversity", "name": "연세대학교"},
+      {"@type": "Organization",        "name": "kuai-lab"},
+      {"@type": "CollegeOrUniversity", "name": "서울대학교 치과대학"},
+      {"@type": "Corporation",         "name": "Medit Corp."},
+      {"@type": "Corporation",         "name": "Vatech Co., Ltd."},
+      {"@type": "Corporation",         "name": "Hyundai Mobis"},
+      {"@type": "Corporation",         "name": "HD현대·현대중공업"},
+      {"@type": "Corporation",         "name": "레인보우로보틱스"},
+      {"@type": "Corporation",         "name": "NCsoft"},
+      {"@type": "Corporation",         "name": "크래프톤"}
+    ],
+    "keywords": "3D generation, Gaussian Splatting, TRELLIS, Native 3D Diffusion, Sim2Real, medical 3D, K-IP, AOUSD, physically-grounded, production-ready, sovereignty",
+    "about": [
+      "Patient-Specific Dynamic 3D",
+      "Korean Sim2Real Asset Foundry",
+      "K-IP Production-Grade Native 3D",
+      "K-3DBench Standardization"
+    ]
+  }
+  </script>
+</head>
+<body class="bg-bg text-ink font-body antialiased selection:bg-cyan2/30 selection:text-ink">
+
+  <a href="#main" class="skip-link">본문 바로가기</a>
+
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div aria-hidden="true" class="grain"></div>
+  <div id="cursor" aria-hidden="true"></div>
+
+  <!-- ─────────────────────────────────────────────────────────── -->
+  <!-- Nav                                                         -->
+  <!-- ─────────────────────────────────────────────────────────── -->
+  <header id="nav" class="fixed inset-x-0 top-0 z-40">
+    <div class="mx-auto max-w-[1280px] px-5 md:px-8 lg:px-16">
+      <div class="nav-inner flex items-center justify-between h-[72px]">
+        <a href="#hero" class="brand flex items-center gap-3" aria-label="K-VRC 홈">
+          <svg viewBox="0 0 32 32" class="w-7 h-7" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="#6EE7FF" stroke-width="1.5"/>
+            <path d="M9 9 L9 23 M9 16 L23 9 M9 16 L23 23" stroke="#F5F7FA" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="font-mono text-[13px] tracking-[0.14em] text-ink">K-VRC</span>
+        </a>
+        <nav class="nav-links hidden lg:flex items-center gap-7 text-[13px] tracking-wide text-muted" aria-label="주 섹션">
+          <a href="#why"        class="nav-link">Why Now</a>
+          <a href="#gap"        class="nav-link">Gap</a>
+          <a href="#tracks"     class="nav-link">Tracks</a>
+          <a href="#roadmap"    class="nav-link">Roadmap</a>
+          <a href="#consortium" class="nav-link">Consortium</a>
+          <a href="#kpi"        class="nav-link">KPI</a>
+          <a href="#team"       class="nav-link">Team</a>
+        </nav>
+        <div class="flex items-center gap-3">
+          <span class="hidden md:inline-block font-mono text-[11px] text-muted tracking-widest">KR</span>
+          <a href="#cta" class="btn btn-primary" data-magnetic>제안서 확인</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky TOC (desktop) -->
+  <aside id="toc" class="toc hidden xl:block" aria-label="섹션 네비게이션">
+    <ol>
+      <li><a href="#hero"        data-toc="hero"><span class="dot"></span><span>01 · Hero</span></a></li>
+      <li><a href="#why"         data-toc="why"><span class="dot"></span><span>02 · Why Now</span></a></li>
+      <li><a href="#gap"         data-toc="gap"><span class="dot"></span><span>03 · Gap</span></a></li>
+      <li><a href="#tracks"      data-toc="tracks"><span class="dot"></span><span>04 · Tracks</span></a></li>
+      <li><a href="#roadmap"     data-toc="roadmap"><span class="dot"></span><span>05 · Roadmap</span></a></li>
+      <li><a href="#consortium"  data-toc="consortium"><span class="dot"></span><span>06 · Consortium</span></a></li>
+      <li><a href="#kpi"         data-toc="kpi"><span class="dot"></span><span>07 · KPI</span></a></li>
+      <li><a href="#team"        data-toc="team"><span class="dot"></span><span>08 · Team</span></a></li>
+      <li><a href="#cta"         data-toc="cta"><span class="dot"></span><span>09 · CTA</span></a></li>
+    </ol>
+    <button id="toc-summary-toggle" class="toc-toggle" aria-pressed="false" aria-label="각 섹션에 3줄 요약 표시">3줄 요약</button>
+  </aside>
+
+  <main id="main">
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 01 · Hero                                          -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="hero" class="section section-hero" data-section="hero" data-track="hero">
+      <div class="container">
+        <p class="eyebrow" data-reveal>K-VRC · Section 01 · Hero — 2026.09 – 2029.08 · UNIST</p>
+
+        <!-- Beat A — kicker -->
+        <h1 class="sr-only">Vertical. 환자의 몸, 공장의 기계, 게임의 세계를 하나의 AI가 본다.</h1>
+        <p class="t-kicker" aria-hidden="true">Vertical<span class="kicker-dot">.</span></p>
+
+        <!-- Beat B — mask reveal lines -->
+        <p class="t-hero" aria-hidden="true">
+          <span class="line">환자의 몸,</span>
+          <span class="line">공장의 기계,</span>
+          <span class="line">게임의 세계를</span>
+        </p>
+
+        <!-- Beat C — bold hold -->
+        <p class="t-hold" aria-hidden="true">
+          하나의 AI가 <em class="accent-cyan">본다</em><span class="underline"></span>
+        </p>
+
+        <p class="hero-sub" data-reveal>
+          한국만이 가진 의료·산업·K-IP 데이터와 학술 진입점을 결합해,
+          빅테크가 건드릴 수 없는 <b>Vertical 3D 생성</b>의 leadership을 3년 안에 굳힌다.
+          <br />
+          <span class="hero-sub-en"><span lang="en">Physically-Grounded. Production-Ready. Sovereignty-Aware.</span> 세 축이 한 점에서 만나는 유일한 골든 윈도우.</span>
+        </p>
+
+        <div class="hero-ctas" data-reveal>
+          <a class="btn btn-primary" data-magnetic href="#cta" aria-label="제안서 전문 내려받기 · CTA 섹션으로 이동">제안서 전문 내려받기</a>
+          <a class="btn btn-ghost"   href="#why" aria-label="1페이지 요약 — Why Now 섹션으로 이동">1페이지 요약 보기</a>
+        </div>
+
+        <!-- Primary 5-slot counter -->
+        <div class="kpi-row" aria-label="핵심 수치 5종">
+          <div class="num-badge" data-reveal>
+            <div class="num-eyebrow">기간</div>
+            <div class="num-value"><span data-count="3" data-decimals="0">0</span><span class="unit">년</span></div>
+            <div class="num-meta">2026.09 – 2029.08 · §0</div>
+          </div>
+          <div class="num-badge" data-reveal>
+            <div class="num-eyebrow">예산</div>
+            <div class="num-value"><span data-count="45" data-decimals="0">0</span><span class="unit">억 원</span></div>
+            <div class="num-meta">정부 15 + 산업 매칭 30 · §X.3</div>
+          </div>
+          <div class="num-badge" data-reveal>
+            <div class="num-eyebrow">컨소시엄</div>
+            <div class="num-value"><span data-count="13" data-decimals="0">0</span><span class="unit">개 기관</span></div>
+            <div class="num-meta">대학 5 + 임상 + 산업 7 + 표준 · §V.2</div>
+          </div>
+          <div class="num-badge" data-reveal>
+            <div class="num-eyebrow">기술 성숙도</div>
+            <div class="num-value trl"><span>TRL&nbsp;4</span><span class="arr">→</span><span>7</span></div>
+            <div class="num-meta">Phase I · II · III · §II.3</div>
+          </div>
+          <div class="num-badge" data-reveal>
+            <div class="num-eyebrow">학술 산출</div>
+            <div class="num-value"><span data-count="15" data-decimals="0">0</span><span class="unit">편+</span></div>
+            <div class="num-meta">Tier-1 학회 + 저널 5 · §VII.1 KPI4</div>
+          </div>
+        </div>
+
+        <!-- Secondary 4-slot micro strip -->
+        <ul class="kpi-micro" aria-label="부가 수치 4종" data-reveal>
+          <li><span class="num">50K → 500K</span><span class="lab">한국인 임상 누적</span></li>
+          <li><span class="num">−60%</span><span class="lab">게임 외주 단가</span></li>
+          <li><span class="num">+25%pt</span><span class="lab">Sim2Real 성공률</span></li>
+          <li><span class="num">1–2명</span><span class="lab">AOUSD active editor</span></li>
+        </ul>
+
+        <div class="hero-meta">
+          <div class="meta-chip live">
+            <span class="dot-pulse"></span>
+            <span>오늘 2026-04-21 · 과제 시작까지 <strong id="d-day">D-133</strong></span>
+          </div>
+        </div>
+
+        <div class="scroll-hint" aria-hidden="true">
+          <span>Scroll to Explore</span>
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bridge 1 · Hero → Why Now -->
+    <div class="bridge" data-bridge="hero-whynow" aria-hidden="true">
+      <span class="bridge__dot"></span>
+      <p class="t-bridge">골든 윈도우는 왜 지금 열려 있는가 — 그리고 언제 닫히는가.</p>
+    </div>
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 02 · Why Now                                       -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="why" class="section section-why" data-section="why">
+      <div class="container">
+        <p class="eyebrow" data-reveal>Section 02 · Why Now</p>
+        <h2 class="t-hook" data-reveal>지금 아니면, <em class="accent-coral">잠식된다</em>.</h2>
+        <p class="lead" data-reveal>
+          2022년 DreamFusion에서 시작된 3D 생성은 2026년 현재 세 번째 패러다임 전환의 한복판에 있다. 객체 단위 SaaS는 World Model에 흡수되는 중이고, 2026년 2월 CSM의 Alphabet 피인수는 그 종결을 공식화했다.
+        </p>
+        <p class="body" data-reveal>
+          한국은 자체 파운데이션 모델도, 대규모 사전학습 데이터셋도 없다. 카카오브레인 해체와 Karlo 종료가 그 구조적 한계를 이미 증명했다. 그러나 빅테크가 아직 진입하지 못한 vertical 영역 — 의료 임상, 산업 로봇, K-IP 게임 — 에는 한국이 세계에서 유일하게 보유한 데이터 포트폴리오가 있다.
+        </p>
+      </div>
+
+      <div class="timeline-pin pin-track" id="timelinePin" data-pin="horizontal">
+        <div class="timeline-track horizontal-scroll" id="timelineTrack">
+          <ol class="timeline-rail">
+            <li class="ev" data-year="2022">
+              <div class="year">2022</div>
+              <div class="title">SDS · DreamFusion</div>
+              <div class="desc">Score Distillation Sampling. 30분~수시간, Janus 문제.</div>
+              <div class="tag">paradigm I</div>
+            </li>
+            <li class="ev" data-year="2023">
+              <div class="year">2023 – 24</div>
+              <div class="title">Multi-view · LRM</div>
+              <div class="desc">Zero-1-to-3 · MVDream · LRM. 5초 feed-forward NeRF.</div>
+              <div class="tag">paradigm II</div>
+            </li>
+            <li class="ev" data-year="2025">
+              <div class="year">2024 – 26</div>
+              <div class="title">Native 3D · World Model</div>
+              <div class="desc">TRELLIS · Hunyuan3D · Cosmos. PBR mesh 8-20초.</div>
+              <div class="tag">paradigm III</div>
+            </li>
+            <li class="ev ev--shock" data-year="2026-02">
+              <div class="year">2026 · 02</div>
+              <div class="title">CSM → Alphabet 인수</div>
+              <div class="desc">객체 단위 빅테크 SaaS 시대 공식 종료.</div>
+              <div class="tag tag--shock">end of SaaS</div>
+            </li>
+            <li class="ev ev--now" data-year="2026-04">
+              <div class="year">2026 · 04 · You are here</div>
+              <div class="title">K-VRC 기획</div>
+              <div class="desc">과제 시작까지 <strong id="d-day-timeline">D-133</strong>.</div>
+              <div class="tag tag--now">now</div>
+            </li>
+            <li class="ev ev--future" data-year="2027">
+              <div class="year">2027 후반</div>
+              <div class="title">빅테크 vertical 진입 예측</div>
+              <div class="desc">Q-7 — 골든 윈도우 close.</div>
+              <div class="tag tag--future">close</div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="container">
+        <blockquote class="pullquote" data-reveal>“추격은 실패한다. 한국은 vertical로 앞선다.”</blockquote>
+        <aside class="live-badge" aria-label="라이브 카운트다운">
+          <span>K-VRC 시작</span><strong id="live-dday">D-133</strong>
+          <span class="sep">·</span>
+          <span>윈도우 종료</span><strong id="live-qclose">Q-7</strong>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Bridge 2 -->
+    <div class="bridge" data-bridge="whynow-gap" aria-hidden="true">
+      <span class="bridge__dot"></span>
+      <p class="t-bridge">윈도우가 있다는 건 곧, 그 안에 무엇을 넣을지의 문제다. 한국이 채울 수 있는 공간은 정확히 어디인가.</p>
+    </div>
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 03 · The Gap                                       -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="gap" class="section section-gap" data-section="gap">
+      <div class="container">
+        <p class="eyebrow" data-reveal>Section 03 · The Gap</p>
+        <h2 class="t-hook" data-reveal>세 개의 축, <em class="accent-cyan">한 점</em>에서 만나다.</h2>
+        <p class="lead" data-reveal>
+          학술 · 응용 · 경쟁의 세 조사팀이 서로 독립적으로 작업했음에도, 결론은 동일한 다섯 개의 셀로 수렴했다. 의도된 결과가 아니라, 학술 미해결 · 산업 수요 · 한국 자산의 세 축이 자연스럽게 같은 niche를 가리킨다는 신호다.
+        </p>
+
+        <div class="gap-axes">
+          <article class="axis" data-reveal>
+            <header>Academic</header>
+            <ul>
+              <li>G2 · Physical plausibility</li>
+              <li>G3 · Production-ready editable mesh</li>
+              <li>G7 · Korean-IP sovereignty</li>
+            </ul>
+          </article>
+          <article class="axis" data-reveal>
+            <header>Application</header>
+            <ul>
+              <li>AG1 · 의료 intra-op 동적 3DGS</li>
+              <li>AG2 · 게임 quad+LOD+UV+Collision</li>
+              <li>AG3 · 로봇·제조 한국 환경 합성</li>
+            </ul>
+          </article>
+          <article class="axis" data-reveal>
+            <header>Competition</header>
+            <ul>
+              <li>CG1 · 의료 ★★★★★</li>
+              <li>CG2 · 로봇·제조 ★★★★</li>
+              <li>CG3 · K-IP ★★★</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="venn" aria-label="세 축이 한 점에서 만나는 Venn 다이어그램">
+          <svg viewBox="0 0 480 320" role="img">
+            <defs>
+              <radialGradient id="vgA" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6EE7FF" stop-opacity=".85"/><stop offset="1" stop-color="#6EE7FF" stop-opacity="0"/></radialGradient>
+              <radialGradient id="vgB" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF6B6B" stop-opacity=".85"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient>
+              <radialGradient id="vgC" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD166" stop-opacity=".85"/><stop offset="1" stop-color="#FFD166" stop-opacity="0"/></radialGradient>
+            </defs>
+            <circle class="venn__c venn__c--a" cx="180" cy="140" r="120" fill="url(#vgA)" />
+            <circle class="venn__c venn__c--b" cx="300" cy="140" r="120" fill="url(#vgB)" />
+            <circle class="venn__c venn__c--c" cx="240" cy="220" r="120" fill="url(#vgC)" />
+            <text x="240" y="180" text-anchor="middle" fill="#F5F7FA" font-size="13" font-family="JetBrains Mono" letter-spacing="0.08em" opacity="0.85">INTERSECT</text>
+          </svg>
+        </div>
+
+        <div class="gap-cells">
+          <article class="cell" data-tilt data-reveal>
+            <div class="cell__head"><span class="chip chip--o1">O1 · 의료</span><span class="stars">★★★★★</span></div>
+            <h3>의료 × 동적 3DGS</h3>
+            <p>메디트 IOS 톱3 · 바텍 CT · 빅5 임상 + G2·G3 학술 진입. 빅테크가 결코 모방할 수 없는 vertical.</p>
+            <div class="chips"><span class="chip">메디트</span><span class="chip">바텍</span><span class="chip">빅5</span></div>
+          </article>
+          <article class="cell" data-tilt data-reveal>
+            <div class="cell__head"><span class="chip chip--o2">O2 · 로봇·제조</span><span class="stars">★★★★</span></div>
+            <h3>로봇·제조 × Sim2Real</h3>
+            <p>UNIST 로봇 비전 · 울산 제조 · 현대 그룹사 + NVIDIA Cosmos 위 한국 layer = sovereignty 회복.</p>
+            <div class="chips"><span class="chip">현대</span><span class="chip">UNIST</span><span class="chip">Cosmos</span></div>
+          </article>
+          <article class="cell" data-tilt data-reveal>
+            <div class="cell__head"><span class="chip chip--o3">O3 · 게임</span><span class="stars">★★★</span></div>
+            <h3>게임 × Production-Grade Mesh</h3>
+            <p>NCsoft CaPa · K-IP · 한국어 prompt + MeshAnything 후속. 외주 단가 60% 절감.</p>
+            <div class="chips"><span class="chip">NCsoft</span><span class="chip">CaPa</span><span class="chip">MeshAnything</span></div>
+          </article>
+          <article class="cell" data-tilt data-reveal>
+            <div class="cell__head"><span class="chip">O4 · 평가</span><span class="stars">★★★</span></div>
+            <h3>3D 평가 × 한국형</h3>
+            <p>임상·산업·게임 평가 데이터 + T3Bench·GPTeval3D 한국 발 zero = 표준화 진입점.</p>
+            <div class="chips"><span class="chip">K-3DBench</span><span class="chip">T3Bench</span></div>
+          </article>
+          <article class="cell" data-tilt data-reveal>
+            <div class="cell__head"><span class="chip">표준</span><span class="stars">★★★★</span></div>
+            <h3>데이터·표준 × Sovereignty</h3>
+            <p>컨소시엄 자산화 + AOUSD·Khronos·MPEG-I 한국 active editor 부재 = 표준 발언권 확보.</p>
+            <div class="chips"><span class="chip">AOUSD</span><span class="chip">Khronos</span><span class="chip">MPEG-I</span></div>
+          </article>
+        </div>
+
+        <div class="priority-radar" data-reveal>
+          <div class="radar-head">
+            <h3>Priority — I × F × D</h3>
+            <p class="t-body-s">Impact × Feasibility × Differentiation. 곱셈식 S 점수. 버블 크기 = S.</p>
+          </div>
+          <svg viewBox="0 0 420 260" class="radar" role="img" aria-label="우선순위 버블 차트">
+            <g class="radar-grid" stroke="rgba(255,255,255,.08)" fill="none">
+              <line x1="40"  y1="220" x2="380" y2="220"/>
+              <line x1="40"  y1="40"  x2="40"  y2="220"/>
+            </g>
+            <text x="36"  y="32"  fill="#8A94A6" font-size="10" text-anchor="end">Impact</text>
+            <text x="380" y="236" fill="#8A94A6" font-size="10" text-anchor="end">Feasibility ⟶</text>
+            <circle class="b" cx="140" cy="80"  r="38" fill="#FF6B6B" opacity="0.6"/>
+            <text x="140" y="84" text-anchor="middle" fill="#0B0D12" font-weight="700" font-size="13">O1 · 125</text>
+            <circle class="b" cx="230" cy="120" r="32" fill="#6EE7FF" opacity="0.6"/>
+            <text x="230" y="124" text-anchor="middle" fill="#0B0D12" font-weight="700" font-size="13">O2 · 100</text>
+            <circle class="b" cx="300" cy="150" r="26" fill="#B16CEA" opacity="0.6"/>
+            <text x="300" y="154" text-anchor="middle" fill="#0B0D12" font-weight="700" font-size="12">O3 · 80</text>
+            <circle class="b" cx="340" cy="190" r="22" fill="#FFD166" opacity="0.6"/>
+            <text x="340" y="194" text-anchor="middle" fill="#0B0D12" font-weight="700" font-size="11">O4 · 80</text>
+          </svg>
+        </div>
+
+        <details class="accordion" data-reveal>
+          <summary>왜 이 5개 셀로 수렴했는가 — 심사위원용</summary>
+          <p>세 조사팀은 서로의 결과를 공유하지 않은 채 (1) 학술 미해결 문제 G1-G7, (2) 산업 수요 절박도 AG1-AG3, (3) 경쟁 진입 거부감 CG1-CG3을 독립적으로 평가했다. 이들 결과를 교차표에 올렸을 때, 모든 축에서 동시에 ★★★ 이상인 셀이 정확히 5개 나왔다. 자연 수렴은 우선순위 결정의 강력한 신호다.</p>
+        </details>
+
+        <p class="micro-caption" data-reveal>
+          “3명이 같은 지도를 각자 그렸고, 같은 곳에 X를 찍었다.”
+        </p>
+      </div>
+    </section>
+
+    <!-- Bridge 3 -->
+    <div class="bridge" data-bridge="gap-tracks" aria-hidden="true">
+      <span class="bridge__dot"></span>
+      <p class="t-bridge">5개의 교집합은 곧 3개의 트랙이 된다. 그리고 그것들은 하나의 컨소시엄 안에서 돈다.</p>
+    </div>
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 04 · Three Tracks                                  -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="tracks" class="section section-tracks" data-section="tracks">
+      <div class="container">
+        <p class="eyebrow" data-reveal>Section 04 · Three Tracks + One Underbody</p>
+        <h2 class="t-hook" data-reveal>세 개의 트랙, <em class="accent-cyan">하나의 컨소시엄</em>.</h2>
+        <p class="lead" data-reveal>
+          K-VRC는 3개의 vertical 트랙(O1 의료 · O2 로봇·제조 · O3 게임)과 1개의 공통 underbody(O4 K-3DBench)를 단일 컨소시엄에서 병렬 운영한다. 공통 데이터·평가·거버넌스를 공유하므로, 단일 트랙 R&D 대비 2-3배 효율적이다.
+        </p>
+      </div>
+
+      <div class="tracks-stack">
+
+        <article class="track-panel" data-track="o1" data-section="track-o1">
+          <div class="container">
+            <header>
+              <p class="eyebrow">Track O1 · Medical · Main</p>
+              <h3 class="t-h1">Physician-in-the-Loop Dynamic 3D</h3>
+              <p class="lead">메디트 IOS 톱3 + 바텍 + 빅5 임상 데이터 50K→500K. 동적 4DGS + Soft-tissue FEM Physics Prior. 식약처 의료기기 SW 2등급 인증 트랙.</p>
+            </header>
+            <div class="rq" aria-label="연구 질문 RQ1.1">
+              <span class="prompt">RQ1.1 &gt;</span>
+              <span class="rq-text" data-type="Dynamic 4DGS × Soft-tissue FEM prior로 intra-op 30 FPS @ sub-mm 정확도를 동시에 만족할 수 있는가?"></span>
+            </div>
+            <div class="layer-stack">
+              <div class="layer" data-idx="4"><span>L4</span>식약처 의료기기 SW 2등급 인증</div>
+              <div class="layer" data-idx="3"><span>L3</span>Soft-tissue FEM Physics Prior</div>
+              <div class="layer" data-idx="2"><span>L2</span>Dynamic 4DGS backbone</div>
+              <div class="layer" data-idx="1"><span>L1</span>TRELLIS-Med 사전학습</div>
+            </div>
+            <ul class="kpi-inline">
+              <li><b>Chamfer −33%</b><span>§VII.1 KPI1</span></li>
+              <li><b>HD95 ≤ 0.9 mm</b><span>sub-mm</span></li>
+              <li><b>30 FPS</b><span>RTX 6000</span></li>
+              <li><b>DSC ≥ 0.92</b><span>임상</span></li>
+            </ul>
+            <div class="metaphor" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#E64966" stroke-width="1.5"/><path d="M38 68 Q60 40 82 68 T82 90 Q60 110 38 90 Z" fill="none" stroke="#F5EEE6" stroke-width="1.5"/></svg>
+              <span>치아 mesh + FEM deformation</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="track-panel" data-track="o2" data-section="track-o2">
+          <div class="container">
+            <header>
+              <p class="eyebrow">Track O2 · Robotics · Manufacturing</p>
+              <h3 class="t-h1">Korean Sim2Real Asset Foundry</h3>
+              <p class="lead">NVIDIA Cosmos 위 한국 도로·공장·부품 fine-tune. Mesh→B-rep NURBS 자동 변환(학술 신규). Isaac Sim 직접 호환. 현대 Atlas · 레인보우로보틱스 실측.</p>
+            </header>
+            <div class="rq" aria-label="연구 질문 RQ2.1">
+              <span class="prompt">RQ2.1 &gt;</span>
+              <span class="rq-text" data-type="Native 3D Diffusion 출력을 한 번의 학습된 head로 B-rep NURBS로 변환해, PLM 직접 투입이 가능한가?"></span>
+            </div>
+            <div class="layer-stack">
+              <div class="layer" data-idx="4"><span>L4</span>휴머노이드 산업 적용 · 실측</div>
+              <div class="layer" data-idx="3"><span>L3</span>Mesh → B-rep NURBS 자동 변환</div>
+              <div class="layer" data-idx="2"><span>L2</span>Native 3D + Physical Plausibility</div>
+              <div class="layer" data-idx="1"><span>L1</span>Korean-Cosmos fine-tune</div>
+            </div>
+            <ul class="kpi-inline">
+              <li><b>Sim2Real +25%pt</b><span>협동</span></li>
+              <li><b>+30%pt</b><span>휴머노이드</span></li>
+              <li><b>IoU ≥ 0.95</b><span>Mesh→B-rep</span></li>
+              <li><b>K-RoboSyn 1M</b><span>오픈</span></li>
+            </ul>
+            <div class="metaphor" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><rect x="30" y="30" width="60" height="60" fill="none" stroke="#4ADEDE" stroke-width="1.5"/><path d="M30 60 L90 60 M60 30 L60 90 M30 30 L90 90 M90 30 L30 90" stroke="#4ADEDE" stroke-width="1" opacity="0.5"/></svg>
+              <span>로봇 팔 + Isaac Sim wireframe</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="track-panel" data-track="o3" data-section="track-o3">
+          <div class="container">
+            <header>
+              <p class="eyebrow">Track O3 · Gaming · K-IP</p>
+              <h3 class="t-h1">K-IP Production-Grade Native 3D</h3>
+              <p class="lead">TRELLIS + MeshAnything V2 + QuadGPT 결합 + NCsoft CaPa 학술 자산. Joint Mesh+UV+LOD+Collision Multi-Decoder(학술 신규). kuai-lab CompMarkGS 워터마킹 확장. Unreal·Unity 직접 import.</p>
+            </header>
+            <div class="rq" aria-label="연구 질문 RQ3.1">
+              <span class="prompt">RQ3.1 &gt;</span>
+              <span class="rq-text" data-type="Joint Mesh + UV + LOD + Collision Multi-Decoder로 direct-import 90%와 quad ratio 80%를 동시에 달성할 수 있는가?"></span>
+            </div>
+            <div class="layer-stack">
+              <div class="layer" data-idx="4"><span>L4</span>Unreal · Unity 직접 import</div>
+              <div class="layer" data-idx="3"><span>L3</span>CompMarkGS 워터마킹 · IP 보호</div>
+              <div class="layer" data-idx="2"><span>L2</span>Joint Multi-Decoder (Mesh/UV/LOD/Col)</div>
+              <div class="layer" data-idx="1"><span>L1</span>TRELLIS + MeshAnything V2 + QuadGPT</div>
+            </div>
+            <ul class="kpi-inline">
+              <li><b>import 90%</b><span>direct</span></li>
+              <li><b>quad 80%</b><span>ratio</span></li>
+              <li><b>−60%</b><span>외주 단가</span></li>
+              <li><b>Watermark 95%</b><span>recovery</span></li>
+            </ul>
+            <div class="metaphor" aria-hidden="true">
+              <svg viewBox="0 0 120 120"><polygon points="60,20 100,50 90,100 30,100 20,50" fill="none" stroke="#B16CEA" stroke-width="1.5"/><polygon points="60,38 86,56 78,90 42,90 34,56" fill="none" stroke="#FF5CAA" stroke-width="1"/></svg>
+              <span>게임 캐릭터 + LOD 4단 wireframe</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="o4-band" aria-label="O4 underbody band — K-3DBench 표준 WG">
+          <div class="o4-marquee">
+            <span>K-3DBench v0.1</span><span>AOUSD active editor</span><span>Khronos glTF 확장</span><span>MPEG-I 3DGS 표준</span><span>KOCCA · 문체부 K-IP 라이선싱</span><span>CVPR · SIGGRAPH workshop</span>
+            <span>K-3DBench v0.1</span><span>AOUSD active editor</span><span>Khronos glTF 확장</span><span>MPEG-I 3DGS 표준</span><span>KOCCA · 문체부 K-IP 라이선싱</span><span>CVPR · SIGGRAPH workshop</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bridge 4 -->
+    <div class="bridge" data-bridge="tracks-roadmap" aria-hidden="true">
+      <span class="bridge__dot"></span>
+      <p class="t-bridge">세 트랙이 언제 어떻게 진화하는가 — 그 경로는 12분기, TRL 4→7로 그려진다.</p>
+    </div>
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 05 · Roadmap                                       -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="roadmap" class="section section-roadmap" data-section="roadmap">
+      <div class="container">
+        <p class="eyebrow" data-reveal>Section 05 · Roadmap</p>
+        <h2 class="t-hook" data-reveal>36개월 · 12분기 · <em class="accent-amber">TRL 4 → 7</em>.</h2>
+        <p class="lead" data-reveal>
+          3년의 로드맵은 Phase I(기반) · II(고도화) · III(통합·실증·표준화) 3-stage 구조. 외부 의존 일정(IRB · GPU · 표준 가입 · 식약처 사전상담)을 투명하게 공개하여 위험 인식을 공유한다.
+        </p>
+
+        <div class="gantt" data-reveal>
+          <div class="gantt__head">
+            <span class="label">Track</span>
+            <span class="phase">Phase I · Y1</span>
+            <span class="phase">Phase II · Y2</span>
+            <span class="phase">Phase III · Y3</span>
+          </div>
+          <div class="gantt__quarters">
+            <span data-quarter="1">Q1</span><span data-quarter="2">Q2</span><span data-quarter="3">Q3</span><span data-quarter="4">Q4</span>
+            <span data-quarter="5">Q5</span><span data-quarter="6">Q6</span><span data-quarter="7">Q7</span><span data-quarter="8">Q8</span>
+            <span data-quarter="9">Q9</span><span data-quarter="10">Q10</span><span data-quarter="11">Q11</span><span data-quarter="12">Q12</span>
+          </div>
+          <div class="gantt__rows">
+            <div class="row track" data-track="o1">
+              <span class="label">O1 · 의료</span>
+              <div class="bar gantt-bar" data-quarter="1-3"  style="--start:1;  --end:4; "><i>TRELLIS-Med</i></div>
+              <div class="bar gantt-bar" data-quarter="4-8"  style="--start:4;  --end:9; "><i>4DGS + FEM</i></div>
+              <div class="bar gantt-bar" data-quarter="9-12" style="--start:9;  --end:13;"><i>식약처 자료</i></div>
+            </div>
+            <div class="row track" data-track="o2">
+              <span class="label">O2 · 로봇·제조</span>
+              <div class="bar gantt-bar" data-quarter="2-5"  style="--start:2;  --end:6; "><i>Korean-Cosmos v0.1</i></div>
+              <div class="bar gantt-bar" data-quarter="6-9"  style="--start:6;  --end:10;"><i>Mesh→B-rep v1.0</i></div>
+              <div class="bar gantt-bar" data-quarter="10-12" style="--start:10; --end:13;"><i>휴머노이드 적용</i></div>
+            </div>
+            <div class="row track" data-track="o3">
+              <span class="label">O3 · 게임</span>
+              <div class="bar gantt-bar" data-quarter="2-6"  style="--start:2;  --end:7; "><i>K-IP 50K · Multi-Decoder</i></div>
+              <div class="bar gantt-bar" data-quarter="7-10" style="--start:7;  --end:11;"><i>CompMarkGS ext</i></div>
+              <div class="bar gantt-bar" data-quarter="11-12" style="--start:11; --end:13;"><i>양산 통합</i></div>
+            </div>
+            <div class="row track" data-track="o4">
+              <span class="label">O4 · K-3DBench</span>
+              <div class="bar bar--under gantt-bar" data-quarter="1-12" style="--start:1; --end:13;"><i>K-3DBench v0.1 → v2.0 · AOUSD active editor · 국제 챌린지</i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="roadmap-side">
+          <div class="trl-steps" data-reveal aria-label="TRL 계단">
+            <h3>TRL 4 → 7</h3>
+            <svg viewBox="0 0 240 180">
+              <polyline points="20,160 70,160 70,120 130,120 130,80 190,80 190,40 230,40" fill="none" stroke="#6EE7FF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" id="trlLine"/>
+              <text x="70"  y="172" fill="#8A94A6" font-size="11">TRL 4</text>
+              <text x="130" y="112" fill="#8A94A6" font-size="11">TRL 5</text>
+              <text x="190" y="72"  fill="#8A94A6" font-size="11">TRL 6</text>
+              <text x="230" y="32"  fill="#F5F7FA" font-size="12" font-weight="700">TRL 7</text>
+            </svg>
+          </div>
+          <ul class="deps" data-reveal aria-label="외부 의존 일정">
+            <li><span class="q">Q1–Q2</span> 메디트·바텍 거버넌스 협약</li>
+            <li><span class="q">Q1–Q2</span> 빅5 IRB 1–2개 통과</li>
+            <li><span class="q">Q1–Q2</span> 현대모비스 PLM 확보</li>
+            <li><span class="q">Q1–Q3</span> NCsoft K-IP 라이선스</li>
+            <li><span class="q">Q1</span> KISTI 누리온 GPU 사용권</li>
+            <li><span class="q">Q5–Q7</span> AOUSD 정회원</li>
+            <li><span class="q">Q9–Q10</span> 식약처 사전상담</li>
+          </ul>
+        </div>
+
+        <p class="micro-caption" data-reveal>외부 의존 일정의 임계 미달은 부록 D(위험관리)에 상세 명시.</p>
+      </div>
+    </section>
+
+    <!-- Bridge 5 -->
+    <div class="bridge" data-bridge="roadmap-consortium" aria-hidden="true">
+      <span class="bridge__dot"></span>
+      <p class="t-bridge">12분기를 돌리는 동력 — 한국 3D 생성 학계·산업이 한 컨소시엄 안에 모였다.</p>
+    </div>
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 06 · Consortium                                    -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="consortium" class="section section-consortium" data-section="consortium">
+      <div class="container">
+        <p class="eyebrow" data-reveal>Section 06 · Consortium</p>
+        <h2 class="t-hook" data-reveal>한국 3D 생성 학계·산업의 <em class="accent-cyan">첫 결집</em>.</h2>
+        <p class="lead" data-reveal>
+          대학 5 + 빅5 병원 1–2 + 산업 7–11 + 표준 1, 총 13개 anchor 기관이 단일 컨소시엄으로 결집한 한국 R&D 사상 유례없는 규모. UNIST의 3D 비전·로보틱스 강점과 울산 제조 클러스터 입지, AIGS 자산이 결정적 enabler.
+        </p>
+
+        <div class="filter-tabs" role="tablist" aria-label="트랙 필터">
+          <button class="filter active" data-filter="all" role="tab" aria-selected="true">전체</button>
+          <button class="filter" data-filter="O1"  role="tab" aria-selected="false">O1 · 의료</button>
+          <button class="filter" data-filter="O2"  role="tab" aria-selected="false">O2 · 로봇·제조</button>
+          <button class="filter" data-filter="O3"  role="tab" aria-selected="false">O3 · 게임</button>
+          <button class="filter" data-filter="O4"  role="tab" aria-selected="false">O4 · 표준</button>
+        </div>
+
+        <div class="network-wrap" data-reveal>
+          <svg id="network" viewBox="0 0 800 520" role="img" aria-label="13개 기관 네트워크 그래프"></svg>
+          <aside id="node-panel" class="node-panel" aria-live="polite">
+            <p class="t-caption">HOVER · CLICK</p>
+            <p class="t-body-s">노드를 클릭하거나 호버하면 기관의 역할·담당 트랙·MM/년이 여기에 나타난다.</p>
+          </aside>
+        </div>
+
+        <table class="rr-table" aria-label="기관 R&R 대체 테이블 (모바일 · fallback)">
+          <thead><tr><th>기관</th><th>트랙</th><th>역할</th><th>MM/년</th></tr></thead>
+          <tbody id="rr-body"></tbody>
+        </table>
+
+        <div class="gov-pyramid" data-reveal aria-label="거버넌스 3-tier">
+          <h3>Governance · 3-tier</h3>
+          <div class="pyramid">
+            <div class="tier t1">운영위원회 · 분기</div>
+            <div class="tier t2">트랙 작업그룹 · 월</div>
+            <div class="tier t3">윤리·법무 위원회 · 분기</div>
+          </div>
+          <p class="t-caption">사무국 상근 1명 · 216 MM/년 × 3 = 648 MM</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bridge 6 -->
+    <div class="bridge" data-bridge="consortium-kpi" aria-hidden="true">
+      <span class="bridge__dot"></span>
+      <p class="t-bridge">13개 기관이 약속한 숫자 — 35개 정량 KPI와 1,000배의 ROI 시나리오.</p>
+    </div>
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 07 · KPI & Impact                                  -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="kpi" class="section section-kpi" data-section="kpi">
+      <div class="container">
+        <p class="eyebrow" data-reveal>Section 07 · KPI & Impact</p>
+        <h2 class="t-hook" data-reveal>측정 가능한 약속. <em class="accent-cyan">1,000배의 ROI</em>.</h2>
+        <p class="lead" data-reveal>
+          5개 그룹 35개 sub-KPI + 3개 정성 KPI. 베이스라인·1차년·최종 목표·측정 방법·책임 기관·평가 시점이 모두 §VII에 명시된다.
+        </p>
+
+        <div class="kpi-dashboard" data-reveal>
+          <div class="kpi-tabs" role="tablist" aria-label="KPI 그룹">
+            <button class="kpi-tab active" data-tab="med"    role="tab" aria-selected="true"  aria-label="KPI 의료 탭 · O1">의료</button>
+            <button class="kpi-tab"        data-tab="robo"   role="tab" aria-selected="false" aria-label="KPI 로봇·제조 탭 · O2">로봇</button>
+            <button class="kpi-tab"        data-tab="game"   role="tab" aria-selected="false" aria-label="KPI 게임 탭 · O3">게임</button>
+            <button class="kpi-tab"        data-tab="acad"   role="tab" aria-selected="false" aria-label="KPI 학술 탭">학술</button>
+            <button class="kpi-tab"        data-tab="std"    role="tab" aria-selected="false" aria-label="KPI 표준 탭 · O4">표준</button>
+          </div>
+
+          <div class="kpi-panes">
+            <div class="kpi-pane active" data-tab="med">
+              <div class="gauge" data-gauge="66"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#FF6B6B" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>Chamfer&nbsp;−33%</b><span>§VII.1 KPI1</span></div>
+              <div class="gauge" data-gauge="92"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#6EE7FF" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>DSC&nbsp;≥&nbsp;0.92</b><span>임상 검증</span></div>
+              <div class="gauge" data-gauge="75"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#FFD166" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>30&nbsp;FPS</b><span>RTX 6000</span></div>
+              <p class="kpi-note">Chamfer 33% 개선 · HD95 sub-mm · 임상 수술 정확도 +25%. 한국인 임상 50K → 500K 누적.</p>
+            </div>
+            <div class="kpi-pane" data-tab="robo">
+              <div class="gauge" data-gauge="25"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#4ADEDE" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>+25&nbsp;%pt</b><span>협동 로봇</span></div>
+              <div class="gauge" data-gauge="30"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#6EE7FF" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>+30&nbsp;%pt</b><span>휴머노이드</span></div>
+              <div class="gauge" data-gauge="95"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#FFD166" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>IoU 0.95</b><span>Mesh→B-rep</span></div>
+              <p class="kpi-note">Sim2Real +25/30%pt · K-RoboSyn 1M 공개 · 현대 Atlas · 레인보우 실측.</p>
+            </div>
+            <div class="kpi-pane" data-tab="game">
+              <div class="gauge" data-gauge="90"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#B16CEA" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>90%</b><span>direct-import</span></div>
+              <div class="gauge" data-gauge="80"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#FF5CAA" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>80%</b><span>quad ratio</span></div>
+              <div class="gauge" data-gauge="95"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#6EE7FF" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>95%</b><span>Watermark</span></div>
+              <p class="kpi-note">Unreal/Unity 직접 import 90% · 외주 단가 −60% · Watermark recovery ≥ 95%.</p>
+            </div>
+            <div class="kpi-pane" data-tab="acad">
+              <div class="gauge" data-gauge="100"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#6EE7FF" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>15편+</b><span>Tier-1 학회</span></div>
+              <div class="gauge" data-gauge="60"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#FFD166" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>50K+</b><span>HF DL</span></div>
+              <div class="gauge" data-gauge="40"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#7BEF9C" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>30+ PR</b><span>GitHub</span></div>
+              <p class="kpi-note">Tier-1 15편 + 저널 5편 + HuggingFace 50K + GitHub 30 PR + 국제 챌린지 1회.</p>
+            </div>
+            <div class="kpi-pane" data-tab="std">
+              <div class="gauge" data-gauge="50"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#7BEF9C" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>1–2명</b><span>AOUSD editor</span></div>
+              <div class="gauge" data-gauge="40"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#FFD166" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>2+ WG</b><span>drafts</span></div>
+              <div class="gauge" data-gauge="30"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/><circle class="gauge__ring" cx="60" cy="60" r="52" stroke="#6EE7FF" stroke-width="10" fill="none" stroke-linecap="round" style="transform:rotate(-90deg); transform-origin:50% 50%"/></svg><b>K-IP 정책</b><span>KOCCA</span></div>
+              <p class="kpi-note">AOUSD active editor 1–2명 · WG draft 2건 · KOCCA·문체부 K-IP 라이선싱 정책 채택.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="roi-chart" data-reveal aria-label="경제 효과 timeline — 2029 · 2031 · 2036">
+          <h3>정부 15억 원 → 10년 누적 <em class="accent-amber">1조 9,000억 원</em></h3>
+          <svg viewBox="0 0 640 260" role="img">
+            <defs>
+              <linearGradient id="roiFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0"   stop-color="#6EE7FF" stop-opacity="0.55"/>
+                <stop offset="1"   stop-color="#6EE7FF" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="roiArea" d="M40,230 C180,230 220,200 260,180 C330,148 380,88 440,60 C520,28 560,16 600,10 L600,250 L40,250 Z" fill="url(#roiFill)" />
+            <path id="roiLine" d="M40,230 C180,230 220,200 260,180 C330,148 380,88 440,60 C520,28 560,16 600,10" fill="none" stroke="#6EE7FF" stroke-width="2"/>
+            <g class="roi-points">
+              <g transform="translate(80,230)"><circle r="5" fill="#6EE7FF"/><text y="-14" fill="#F5F7FA" font-size="13" font-weight="700">2029 · 1,300억</text></g>
+              <g transform="translate(300,160)"><circle r="5" fill="#FFD166"/><text y="-14" fill="#F5F7FA" font-size="13" font-weight="700">2031 · 7,100억</text></g>
+              <g transform="translate(560,30)"><circle r="5" fill="#FF6B6B"/><text y="-14" fill="#F5F7FA" font-size="13" font-weight="700">2036 · 1조 9,000억</text></g>
+            </g>
+            <line x1="40" y1="250" x2="620" y2="250" stroke="rgba(255,255,255,.08)"/>
+            <line x1="40" y1="10"  x2="40"  y2="250" stroke="rgba(255,255,255,.08)"/>
+          </svg>
+          <p class="t-caption">출처 — Precedence Research · Grand View Research · KOCCA 게임백서 기반 추정. 시장·PoC·인허가 변동 반영.</p>
+        </div>
+
+        <div class="impact-grid" data-reveal aria-label="사회적 임팩트 6종">
+          <article class="impact-card" data-tilt><h4>의료 안전</h4><p>sub-mm 정확도 임상 수술 보조로 환자 안전성 제고.</p></article>
+          <article class="impact-card" data-tilt><h4>데이터 주권</h4><p>한국인 50K → 500K 임상 데이터 공개·federated 학습.</p></article>
+          <article class="impact-card" data-tilt><h4>표준 발언권</h4><p>AOUSD active editor 1–2명 · KOCCA·문체부 K-IP 채택.</p></article>
+          <article class="impact-card" data-tilt><h4>인력 양성</h4><p>박사 4 · 박사후 2 · 석사 6 · 인턴 6. 누계 30명+.</p></article>
+          <article class="impact-card" data-tilt><h4>K-IP 라이선싱</h4><p>NCsoft·크래프톤 양산 + 카카오엔터 워터마킹.</p></article>
+          <article class="impact-card" data-tilt><h4>학계 결집</h4><p>UNIST·KAIST·POSTECH·연세대·kuai-lab 한 프로젝트.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bridge 7 -->
+    <div class="bridge" data-bridge="kpi-team" aria-hidden="true">
+      <span class="bridge__dot"></span>
+      <p class="t-bridge">이 숫자를 움직이는 건 결국 사람. 한국 3D 생성의 이름들이 하나의 프로젝트에 모였다.</p>
+    </div>
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 08 · Team                                          -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="team" class="section section-team" data-section="team">
+      <div class="paper-drift" aria-hidden="true">
+        <span>Diffusion-SDF</span><span>SyncTweedies</span><span>GaussianTalker</span><span>4DGS-edit</span><span>CaPa</span><span>CompMarkGS</span>
+        <span>POSGRAPH</span><span>3D-4DGS</span><span>2Xplat</span><span>Uni3R</span><span>StochSync</span><span>3D-GSW</span>
+      </div>
+      <div class="container">
+        <p class="eyebrow" data-reveal>Section 08 · Team</p>
+        <h2 class="t-hook" data-reveal>한국 3D 생성의 이름들, <em class="accent-cyan">한 프로젝트로</em>.</h2>
+        <p class="lead" data-reveal>
+          K-VRC는 한국 3D 생성 학계의 주요 진입점 5곳(UNIST · KAIST · POSTECH · 연세대 · kuai-lab)에서 각 트랙 학술 갭의 1차 기여자를 불러 모았다. 5년간 분산 운영되던 자산이 단일 컨소시엄으로 결집한다.
+        </p>
+
+        <div class="team-grid">
+          <article class="card card--team card--pi" data-track-indicator="o1o2" data-tilt data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="mono-label"><span>PI</span></div>
+            <div class="avatar">주</div>
+            <h3>주경돈 · Kyungdon Joo</h3>
+            <p class="aff">UNIST 인공지능대학원 · 전기전자공학부</p>
+            <ul class="achievements">
+              <li>Diffusion-SDF (CVPR 2023)</li>
+              <li>SIGGRAPH Asia 2025</li>
+              <li>ICCV 2023 Outstanding Reviewer</li>
+              <li>RSS Pioneers 2020</li>
+              <li>DARPA Robotics 2015 Finals 우승팀</li>
+            </ul>
+            <p class="role">본 과제 전체 책임 · O1·O2 cross-cutting</p>
+          </article>
+
+          <article class="card card--team" data-track-indicator="o3" data-tilt data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="avatar">백</div>
+            <h3>백승렬</h3>
+            <p class="aff">UNIST V&L</p>
+            <p class="role">O3 · game native 3D + multi-modal</p>
+          </article>
+
+          <article class="card card--team" data-track-indicator="o1" data-tilt data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="avatar">심</div>
+            <h3>심재영</h3>
+            <p class="aff">UNIST VIP</p>
+            <p class="role">O1 sparse-view 3DGS · O4 · NeurIPS 2025 Dataset Distillation</p>
+          </article>
+
+          <article class="card card--team" data-track-indicator="o1o3" data-tilt data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="avatar">성</div>
+            <h3>성민혁</h3>
+            <p class="aff">KAIST Visual AI</p>
+            <p class="role">O1·O3 · SyncTweedies · StochSync · PDS · Asiagraphics 2024</p>
+          </article>
+
+          <article class="card card--team" data-track-indicator="o1o3" data-tilt data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="avatar">김</div>
+            <h3>김승룡</h3>
+            <p class="aff">KAIST CVLab</p>
+            <p class="role">O1·O3 · GaussianTalker · 4DGS-edit (CVPR 2025)</p>
+          </article>
+
+          <article class="card card--team" data-track-indicator="o2" data-tilt data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="avatar">백</div>
+            <h3>백승환</h3>
+            <p class="aff">POSTECH POSGRAPH</p>
+            <p class="role">O2 · 컴퓨테이셔널 이미징 · GS 오픈소스</p>
+          </article>
+
+          <article class="card card--team" data-track-indicator="o1o2" data-tilt data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="avatar">E</div>
+            <h3>Eunbyung Park</h3>
+            <p class="aff">연세대</p>
+            <p class="role">O1·O2 · 3D-4DGS · 2Xplat · Uni3R</p>
+          </article>
+
+          <article class="card card--team" data-track-indicator="o3" data-tilt data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="avatar">kl</div>
+            <h3>kuai-lab</h3>
+            <p class="aff">kuai-lab</p>
+            <p class="role">O3 · CompMarkGS (ICLR 2026) · 3D-GSW (CVPR 2025)</p>
+          </article>
+        </div>
+
+        <div class="genealogy" data-reveal aria-label="한국 3D 생성 계보">
+          <ol>
+            <li><span class="y">2015</span><span>DARPA Robotics Finals</span></li>
+            <li><span class="y">2023</span><span>Diffusion-SDF</span></li>
+            <li><span class="y">2024</span><span>SyncTweedies · PDS · GaussianTalker</span></li>
+            <li><span class="y">2025</span><span>4DGS-edit · CaPa · 3D-GSW</span></li>
+            <li><span class="y">2026</span><span>CompMarkGS</span></li>
+            <li class="now"><span class="y">2026–29</span><span>K-VRC</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bridge 8 -->
+    <div class="bridge" data-bridge="team-cta" aria-hidden="true">
+      <span class="bridge__dot"></span>
+      <p class="t-bridge">이름과 숫자가 모였다. 다음 걸음은 당신과 함께 정한다.</p>
+    </div>
+
+    <!-- ────────────────────────────────────────────────────────── -->
+    <!-- Section 09 · CTA                                           -->
+    <!-- ────────────────────────────────────────────────────────── -->
+    <section id="cta" class="section section-cta" data-section="cta">
+      <div class="container">
+        <p class="eyebrow" data-reveal>Section 09 · Next Step</p>
+        <h2 class="t-hook" data-reveal>다음 걸음은 <em class="accent-cyan">함께</em> 정한다.</h2>
+        <p class="lead" data-reveal>
+          K-VRC는 지금 이 순간 컨소시엄 확장과 심사 대응, 인재 유치를 동시에 준비 중이다. 목적에 맞는 채널을 선택해달라.
+        </p>
+
+        <div class="persona-grid">
+          <article class="card card--persona" data-persona="reviewer" data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="mono-label">01 · REVIEWERS</div>
+            <h3>심사·평가 위원</h3>
+            <ul>
+              <li>제안서 전문 PDF (약 100p)</li>
+              <li>1페이지 요약</li>
+              <li>KPI 부록 §VII · 35항</li>
+              <li>위험관리 부록 D</li>
+            </ul>
+            <a class="btn btn-ghost" href="#" data-cta="reviewers" aria-label="심사위원용 자료 다운로드">자료 다운로드 →</a>
+          </article>
+
+          <article class="card card--persona" data-persona="partner" data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="mono-label">02 · PARTNERS</div>
+            <h3>산업 협력 기획자</h3>
+            <ul>
+              <li>컨소시엄 신규 참여 문의</li>
+              <li>R&R 매트릭스 협의</li>
+              <li>매칭 펀드 기여 모델</li>
+              <li>데이터 거버넌스 3-tier</li>
+            </ul>
+            <a class="btn btn-ghost" href="#" data-cta="partners" aria-label="산업 파트너 문의">파트너 문의 →</a>
+          </article>
+
+          <article class="card card--persona" data-persona="press" data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="mono-label">03 · PRESS</div>
+            <h3>산업·테크 기자</h3>
+            <ul>
+              <li>보도자료 3종</li>
+              <li>인포그래픽 SVG 팩</li>
+              <li>PI 인터뷰 가능 시점</li>
+              <li>인용 가능한 숫자 카드</li>
+            </ul>
+            <a class="btn btn-ghost" href="#" data-cta="press" aria-label="Press kit · 보도자료 다운로드">Press Kit →</a>
+          </article>
+
+          <article class="card card--persona" data-persona="talent" data-reveal>
+            <div class="indicator" aria-hidden="true"></div>
+            <div class="mono-label">04 · TALENT</div>
+            <h3>잠재 인재 (신규)</h3>
+            <ul>
+              <li>박사 4 · 박사후 2 · 석사 6 · 인턴 6</li>
+              <li>UNIST AIGS 진학 정보</li>
+              <li>KISTI 누리온 H100 사용</li>
+              <li>HuggingFace · GitHub KPI</li>
+            </ul>
+            <a class="btn btn-ghost" href="https://aigs.unist.ac.kr/admission" data-cta="talent" aria-label="UNIST AIGS 연구 트랙 · 채용 정보">Research tracks & openings →</a>
+          </article>
+        </div>
+
+        <div class="cta-main" data-reveal>
+          <a href="mailto:kvrc@unist.ac.kr" class="btn btn-primary btn--xl" data-magnetic id="ctaBurst" aria-label="문의 — K-VRC 사무국 이메일">Get in touch</a>
+          <p class="t-caption">UNIST 인공지능대학원 K-VRC 사무국 · 응답 3영업일 이내 · 지난 30일 문의 <b>placeholder</b>건.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─────────────────────────────────────────────────────────── -->
+  <!-- Footer                                                      -->
+  <!-- ─────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-wordmark" aria-hidden="true">K-VRC</div>
+    <div class="footer-grid container">
+      <div class="fcol">
+        <p class="mono-label">K-VRC</p>
+        <p>환자의 몸, 공장의 기계, 게임의 세계. 한국이 만든 3D 생성.</p>
+        <p class="t-caption">© 2026 K-VRC Consortium · 주관 UNIST · 2026.09 – 2029.08</p>
+      </div>
+      <div class="fcol">
+        <p class="mono-label">섹션</p>
+        <ul>
+          <li><a href="#hero">01 · Hero</a></li>
+          <li><a href="#why">02 · Why Now</a></li>
+          <li><a href="#gap">03 · Gap</a></li>
+          <li><a href="#tracks">04 · Tracks</a></li>
+          <li><a href="#roadmap">05 · Roadmap</a></li>
+          <li><a href="#consortium">06 · Consortium</a></li>
+          <li><a href="#kpi">07 · KPI</a></li>
+          <li><a href="#team">08 · Team</a></li>
+          <li><a href="#cta">09 · CTA</a></li>
+        </ul>
+      </div>
+      <div class="fcol">
+        <p class="mono-label">문의</p>
+        <p>UNIST 인공지능대학원 K-VRC 사무국</p>
+        <p class="t-caption"><a href="mailto:kvrc@unist.ac.kr">kvrc@unist.ac.kr</a></p>
+        <p class="mono-label">언어</p>
+        <p><a href="./">KR</a> · <a href="en/">EN</a></p>
+      </div>
+    </div>
+    <div class="footer-logo-strip" aria-label="참여 기관 로고 strip">
+      <span>UNIST</span><span>KAIST</span><span>POSTECH</span><span>연세대</span><span>kuai-lab</span>
+      <span>빅5 병원</span><span>메디트</span><span>바텍</span><span>현대모비스</span><span>HD현대</span>
+      <span>레인보우로보틱스</span><span>NCsoft</span><span>크래프톤</span><span>카카오엔터</span><span>ETRI·KIST·TTA</span>
+    </div>
+    <p class="footer-note container t-caption">본 페이지는 R&D 기획 홍보 자료이며, 인허가·상용화 조건은 식약처·산업체 공식 채널에 준한다.</p>
+  </footer>
+
+  <script src="./script.js"></script>
+</body>
+</html>
